@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cr1</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+      font-family: Arial, sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      display: block;
+    }
+
+    header {
+      position: absolute;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Glowing, pulsing Cr1 header */
+    header h1 {
+      margin: 0;
+      font-size: clamp(120px, 18vw, 260px);
+      font-weight: 900;
+      color: white;
+      text-shadow:
+        0 0 15px white,
+        0 0 30px white,
+        0 0 60px white;
+      animation: pulse 2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% {
+        text-shadow: 0 0 15px white, 0 0 30px white, 0 0 60px white;
+      }
+      100% {
+        text-shadow: 0 0 30px white, 0 0 60px white, 0 0 120px white;
+      }
+    }
+
+    /* About Me section */
+    .about {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      max-width: 700px;
+      padding: 30px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid white;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .about h2 {
+      margin-top: 0;
+      font-size: 36px;
+      color: white;
+      text-shadow: 0 0 10px white;
+    }
+
+    .about p {
+      font-size: 20px;
+      line-height: 1.6;
+      color: #ddd;
+    }
+
+    /* Extra tagline box */
+    .tagline {
+      position: absolute;
+      top: 65%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      background: rgba(0,0,0,0.6);
+      padding: 15px 25px;
+      border-radius: 10px;
+      color: white;
+      font-size: 18px;
+      text-align: center;
+      border: 1px solid white;
+      text-shadow: 0 0 5px white;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<header>
+  <h1>Cr1</h1>
+</header>
+
+<section class="about">
+  <h2>About Me</h2>
+  <p>I play CS2 and I am godlike.</p>
+</section>
+
+<section class="tagline">
+  <p>Suck Me OFF DADDY ⚡</p>
+</section>
+
+<script>
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Mouse interaction
+  const mouse = {
+    x: null,
+    y: null,
+    radius: 100
+  };
+
+  window.addEventListener("mousemove", function(event) {
+    mouse.x = event.x;
+    mouse.y = event.y;
+  });
+
+  window.addEventListener("mouseout", function() {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  // Normal stars
+  const STAR_COUNT = 300;
+  const stars = [];
+  for (let i = 0; i < STAR_COUNT; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 1.5 + 0.5,
+      speed: Math.random() * 0.3 + 0.1,
+      alpha: Math.random(),
+      alphaChange: Math.random() * 0.02 + 0.005
+    });
+  }
+
+  // Shooting stars
+  const shootingStars = [];
+  const SHOOTING_STAR_CHANCE = 0.01;
+
+  function drawStar(star) {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 8;
+    ctx.fill();
+  }
+
+  function createShootingStar() {
+    const startX = Math.random() * canvas.width;
+    const startY = Math.random() * canvas.height * 0.5;
+    shootingStars.push({
+      x: startX,
+      y: startY,
+      length: Math.random() * 300 + 200,
+      speed: Math.random() * 15 + 10,
+      angle: Math.PI / 4,
+      life: 0,
+      maxLife: 20
+    });
+  }
+
+  function drawShootingStar(star) {
+    const endX = star.x - Math.cos(star.angle) * star.length;
+    const endY = star.y - Math.sin(star.angle) * star.length;
+    ctx.beginPath();
+    ctx.moveTo(star.x, star.y);
+    ctx.lineTo(endX, endY);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 20;
+    ctx.stroke();
+  }
+
+  function updateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < SHOOTING_STAR_CHANCE) {
+      createShootingStar();
+    }
+
+    // Normal stars
+    for (const star of stars) {
+      star.y += star.speed;
+      if (star.y > canvas.height) {
+        star.y = 0;
+        star.x = Math.random() * canvas.width;
+      }
+
+      star.alpha += star.alphaChange;
+      if (star.alpha <= 0 || star.alpha >= 1) {
+        star.alphaChange *= -1;
+      }
+
+      // Mouse interaction
+      if (mouse.x && mouse.y) {
+        const dx = star.x - mouse.x;
+        const dy = star.y - mouse.y;
+        const distance = Math.sqrt(dx*dx + dy*dy);
+        if (distance < mouse.radius) {
+          star.alpha = Math.min(star.alpha + 0.05, 1);
+          star.x += dx / distance;
+          star.y += dy / distance;
+        }
+      }
+
+      drawStar(star);
+    }
+
+    // Shooting stars
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const s = shootingStars[i];
+      s.x += Math.cos(s.angle) * s.speed;
+      s.y += Math.sin(s.angle) * s.speed;
+      s.life++;
+      drawShootingStar(s);
+      if (s.life > s.maxLife) {
+        shootingStars.splice(i, 1);
+      }
+    }
+
+    requestAnimationFrame(updateStars);
+  }
+
+  updateStars();
+</script>
+
+</body>
+</html>
